@@ -1,23 +1,29 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
-public class Bullet : MonoBehaviour
+public class Bullet2D : MonoBehaviour
 {
-    [SerializeField] private float speed = 10f;
-    [SerializeField] private float lifeTime = 3f;
+    public AudioClip hitSound;
+    [Range(0f, 1f)] public float hitVolume = 1f;
+    public float lifeTime = 3f;
 
     void Start()
     {
-        GetComponent<Rigidbody2D>().linearVelocity = transform.up * speed;
-        
         Destroy(gameObject, lifeTime);
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Enemy"))
+        Enemy2D enemy = collision.gameObject.GetComponent<Enemy2D>();
+        if (enemy != null)
         {
-            Destroy(gameObject);
+            enemy.Die();
         }
+        else if (hitSound != null)
+        {
+            float vfxVol = PlayerPrefs.GetInt("VFX_On", 1) == 1 ? PlayerPrefs.GetFloat("VFX_Vol", 1f) : 0f;
+            AudioSource.PlayClipAtPoint(hitSound, transform.position, hitVolume * vfxVol);
+        }
+
+        Destroy(gameObject);
     }
 }
